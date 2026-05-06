@@ -1,59 +1,318 @@
-# PpwAngular21
+# Programación y Plataformas Web
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.9.
+# Frameworks Web: Angular 21
 
-## Development server
+## Fundamentos de Angular - Práctica
 
-To start a local development server, run:
+---
 
-```bash
-ng serve
+## Autor
+
+- Alexander Vizhnay   
+- 📧 evizhnayp@ups.edu.ec  
+- 💻 GitHub: Alekspaucar  
+
+---
+
+# Objetivo
+
+Extender el proyecto `ppw-angular-21` para practicar:
+
+- Componentes standalone
+- Binding
+- Signals
+- Computed
+- `@if`
+- `@for`
+- `@switch`
+
+sobre una feature real utilizando Angular 21.
+
+---
+
+# Contexto de la práctica
+
+En esta práctica se trabajó sobre el proyecto creado en el módulo 01.
+
+Se creó una nueva feature llamada `profile`, la cual representa una página de perfil personal donde se aplican conceptos modernos de Angular 21 utilizando estado local reactivo y renderizado declarativo.
+
+---
+
+# Tecnologías utilizadas
+
+- Angular 21
+- TypeScript
+- SCSS
+- PNPM
+- Signals
+- Computed
+- Angular Router
+
+---
+
+# Estructura del proyecto
+
+```text
+src/
+└── app/
+    ├── app.config.ts
+    ├── app.routes.ts
+    ├── app.ts
+    └── features/
+        ├── home/
+        │   └── pages/
+        │       └── home-page.ts
+        └── profile/
+            └── pages/
+                ├── profile-page.ts
+                └── profile-page.html
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+---
 
-## Code scaffolding
+# Configuración de rutas
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Archivo:
 
-```bash
-ng generate component component-name
+```text
+src/app/app.routes.ts
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Código implementado:
 
-```bash
-ng generate --help
+```ts
+import { Routes } from '@angular/router';
+
+import { HomePage } from './features/home/pages/home-page';
+import { ProfilePage } from './features/profile/pages/profile-page';
+
+export const routes: Routes = [
+  {
+    path: '',
+    component: HomePage,
+  },
+  {
+    path: 'profile',
+    component: ProfilePage,
+  },
+  {
+    path: '**',
+    redirectTo: '',
+  },
+];
 ```
 
-## Building
+---
 
-To build the project run:
+# Implementación de ProfilePage
 
-```bash
-ng build
+Archivo:
+
+```text
+src/app/features/profile/pages/profile-page.ts
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Código implementado:
 
-## Running unit tests
+```ts
+import { Component, computed, signal } from '@angular/core';
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+@Component({
+  selector: 'app-profile-page',
+  standalone: true,
+  templateUrl: './profile-page.html',
+})
+export class ProfilePage {
+  readonly firstName = signal('Juan');
+  readonly lastName = signal('Pérez');
+  readonly age = signal(30);
 
-```bash
-ng test
+  readonly skills = signal([
+    'Angular',
+    'TypeScript',
+    'HTML',
+  ]);
+
+  readonly fullName = computed(
+    () => `${this.firstName()} ${this.lastName()}`
+  );
+
+  readonly ageCategory = computed(() => {
+    const value = this.age();
+
+    if (value < 18) return 'minor';
+    if (value < 30) return 'young';
+    if (value < 60) return 'adult';
+
+    return 'senior';
+  });
+
+  changeData() {
+    this.firstName.set('Ana');
+    this.lastName.set('González');
+    this.age.set(22);
+  }
+}
 ```
 
-## Running end-to-end tests
+---
 
-For end-to-end (e2e) testing, run:
+# Implementación del HTML
 
-```bash
-ng e2e
+Archivo:
+
+```text
+src/app/features/profile/pages/profile-page.html
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+Código implementado:
 
-## Additional Resources
+```html
+<section style="padding: 40px;">
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+  <h1>{{ fullName() }}</h1>
+
+  <p>Edad: {{ age() }}</p>
+
+  <button type="button" (click)="changeData()">
+    Cambiar datos
+  </button>
+
+  <h2>Habilidades</h2>
+
+  @if (skills().length > 0) {
+
+    <ul>
+      @for (skill of skills(); track skill) {
+        <li>{{ skill }}</li>
+      }
+    </ul>
+
+  } @else {
+
+    <p>No hay habilidades registradas.</p>
+
+  }
+
+  <h2>Categoría</h2>
+
+  @switch (ageCategory()) {
+
+    @case ('minor') {
+      <p>Menor de edad</p>
+    }
+
+    @case ('young') {
+      <p>Joven</p>
+    }
+
+    @case ('adult') {
+      <p>Adulto</p>
+    }
+
+    @default {
+      <p>Senior</p>
+    }
+
+  }
+
+</section>
+```
+
+---
+
+# Navegación desde HomePage
+
+Archivo:
+
+```text
+src/app/features/home/pages/home-page.ts
+```
+
+Código implementado:
+
+```ts
+import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
+
+@Component({
+  selector: 'app-home-page',
+  standalone: true,
+  imports: [RouterLink],
+  template: `
+    <section style="padding: 40px;">
+
+      <h1>PPW Angular 21</h1>
+
+      <p>
+        Proyecto incremental listo para crecer.
+      </p>
+
+      <a routerLink="/profile">
+        Ir al perfil
+      </a>
+
+    </section>
+  `,
+})
+export class HomePage {}
+```
+
+---
+
+# Validaciones realizadas
+
+- ✅ La ruta `/profile` funciona correctamente
+- ✅ El botón actualiza nombre y edad
+- ✅ La lista de habilidades se renderiza con `@for`
+- ✅ La categoría cambia usando `@switch`
+- ✅ Se utilizan `signals` y `computed`
+- ✅ Se usan componentes standalone
+- ✅ La navegación entre páginas funciona correctamente
+
+---
+
+# Captura de funcionamiento
+
+## HomePage
+
+![Home](assets/01-home-page.png)
+
+## ProfilePage
+
+![Profile](assets/02-profile-page.png)
+
+---
+
+# Ejecución del proyecto
+
+Instalar dependencias:
+
+```bash
+pnpm install
+```
+
+Ejecutar servidor:
+
+```bash
+pnpm start
+```
+
+Abrir en navegador:
+
+```text
+http://localhost:4200
+```
+
+---
+
+# Resultado final
+
+La aplicación quedó configurada correctamente utilizando Angular 21 moderno con:
+
+- Arquitectura por features
+- Routing
+- Signals
+- Computed
+- Control flow moderno
+- Componentes standalone
